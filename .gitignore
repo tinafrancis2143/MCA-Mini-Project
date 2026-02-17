@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.keras
+*.h5
+comparison_v2.png
+.DS_Store
+Thumbs.db
