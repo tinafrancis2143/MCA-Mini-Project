@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DeepStego | Secure AI Dashboard</title>
+    <style>
+        body {
+            background-color: #0d1117; /* Cyber Dark */
+            color: #c9d1d9;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            height: 100vh; margin: 0;
+        }
+        h1 { color: #56e9a4; font-size: 2.5rem; margin-bottom: 10px; }
+        .teal { color: #3beed6; }
+        .container { display: flex; gap: 40px; margin-top: 30px; }
+        .card {
+            background: #161b22; border: 1px solid #30363d;
+            padding: 40px; border-radius: 15px; width: 220px;
+            text-align: center; transition: 0.3s; cursor: pointer;
+            text-decoration: none; color: inherit;
+        }
+        .card:hover { border-color: #2dd4bf; transform: translateY(-5px); box-shadow: 0 0 20px rgba(45, 212, 191, 0.2); }
+        .icon { font-size: 3rem; margin-bottom: 15px; display: block; }
+        .status-bar {
+            position: fixed; bottom: 0; width: 100%; background: #010409;
+            padding: 10px; text-align: center; font-size: 0.8rem; border-top: 1px solid #30363d;
+        }
+    </style>
+</head>
+<body>
+    <h1>🛡️ DeepStego <span class="teal">Dashboard</span></h1>
+    <p>Secure AI-Based Tamper Resistant Steganography System (V2)</p>
+
+    <div class="container">
+        <a href="/hide/" class="card">
+            <span class="icon">🔒</span>
+            <h3>Hide Content</h3>
+            <p>Encrypt & Embed Data</p>
+        </a>
+        <a href="/extract/" class="card">
+            <span class="icon">🛡️</span>
+            <h3>Extract Content</h3>
+            <p>Recover & Decrypt Data</p>
+        </a>
+    </div>
+
+    <div class="status-bar">
+        STATUS: SYSTEM ONLINE | MODEL V2 LOADED | AES-CTR ENABLED | CET MCA 2026
+    </div>
+</body>
+</html>

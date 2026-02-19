@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DeepStego | Secure Hiding</title>
+    <style>
+        body { background-color: #0d1117; color: #c9d1d9; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 50px; }
+        .teal { color: #2dd4bf; }
+        .card { background: #161b22; border: 1px solid #30363d; padding: 30px; border-radius: 15px; width: 500px; }
+        input, button { width: 100%; padding: 12px; margin-top: 10px; border-radius: 8px; border: 1px solid #30363d; background: #0d1117; color: white; }
+        button { background: #2dd4bf; color: #0d1117; font-weight: bold; cursor: pointer; border: none; }
+        button:hover { background: #14b8a6; }
+        .preview-box { margin-top: 20px; text-align: center; }
+        #imagePreview { max-width: 100%; border-radius: 10px; display: none; margin-top: 10px; border: 1px solid #2dd4bf; }
+    </style>
+</head>
+<body>
+    <h1>🔒 Secure <span class="teal">Encoding Lab</span></h1>
+    <div class="card">
+        <form action="/hide/" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <label>1. Select Cover Image (PNG/JPG):</label>
+            <input type="file" name="cover_image" accept="image/*" required onchange="previewImage(event)">
+            <img id="imagePreview" />
+
+            <label style="display:block; margin-top:20px;">2. Secret Message (Max 9 characters):</label>
+            <input type="text" name="secret_text" placeholder="e.g., MCA 2026" maxlength="9" required>
+
+            <label style="display:block; margin-top:20px;">3. AES Encryption Key:</label>
+            <input type="password" name="secret_key" placeholder="Enter security key" required>
+
+            <button type="submit">GENERATE STEGO IMAGE</button>
+        </form>
+    </div>
+
+    <script>
+        function previewImage(event) {
+            var reader = new FileReader();
+            reader.onload = function(){
+                var output = document.getElementById('imagePreview');
+                output.src = reader.result;
+                output.style.display = 'block';
+            };
+            reader.readAsDataURL(event.target.files[0]);
+        }
+    </script>
+</body>
+</html>

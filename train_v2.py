@@ -3,7 +3,7 @@ from tensorflow.keras import layers, models
 import numpy as np
 from tensorflow.keras.datasets import cifar10
 
-IMAGE_LOSS_WEIGHT = 100.0 
+IMAGE_LOSS_WEIGHT = 10.0 
 SECRET_LOSS_WEIGHT = 1.0  
 
 (x_train, _), (x_test, _) = cifar10.load_data()
@@ -41,7 +41,8 @@ input_img = layers.Input(shape=(32, 32, 3))
 input_secret = layers.Input(shape=(256,))
 
 stego_img = encoder([input_img, input_secret])
-decoded_secret = decoder(stego_img)
+noisy_stego = layers.GaussianNoise(0.01)(stego_img)
+decoded_secret = decoder(noisy_stego)
 
 autoencoder = models.Model(
     inputs=[input_img, input_secret], 

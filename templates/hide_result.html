@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DeepStego | Success</title>
+    <style>
+        body { background-color: #0d1117; color: #c9d1d9; font-family: sans-serif; text-align: center; padding: 50px; }
+        .teal { color: #2dd4bf; }
+        .card { background: #161b22; border: 1px solid #2dd4bf; padding: 30px; border-radius: 15px; display: inline-block; }
+        img { border-radius: 10px; margin: 20px 0; border: 2px solid #30363d; }
+        .btn { background: #2dd4bf; color: #0d1117; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; }
+    </style>
+</head>
+<body>
+    <h1>🛡️ Encoding <span class="teal">Complete</span></h1>
+    <div class="card">
+        <p>The AI has invisibly embedded your message.</p>
+        <img src="{{ stego_url }}" width="256" height="256" alt="Stego Result">
+        <br>
+        <a href="{{ stego_url }}" download="stego_result.png" class="btn">DOWNLOAD IMAGE</a>
+        <br><br>
+        <a href="/" style="color: #8b949e; text-decoration: none;">Return to Dashboard</a>
+        
+    </div>
+</body>
+</html>
