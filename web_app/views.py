@@ -27,27 +27,37 @@ def hide_content(request):
         original_img = Image.open(cover_file).convert('RGB')
         full_res_array = np.array(original_img)
 
-        # B. Extract Center 32x32 Patch for the AI
-        width, height = original_img.size
-        left = (width - 32) // 2
-        top = (height - 32) // 2
-        
-        patch = original_img.crop((left, top, left + 32, top + 32)) 
-        patch_array = np.array(patch).astype('float32') / 255.0
-        patch_input = np.expand_dims(patch_array, axis=0)
-
-        # C. Encrypt Text to Bits
+        # C. Encrypt Text to Bits (We only need to do this math once!)
         secret_bits = security_utils.text_to_bits(secret_text, final_key)
         bits_input = np.expand_dims(secret_bits, axis=0)
 
-        # D. Run AI Inference
-        predictions = model.predict([patch_input, bits_input])
-        stego_patch = np.clip(predictions[0][0], 0, 1)
-        stego_patch_8bit = np.round(stego_patch * 255).astype(np.uint8)
+        # B, D, & E Combined: Multi-Patch Processing
+        width, height = original_img.size
+        
+        # Define 4 safe coordinates (padding 10 pixels from the edges)
+        positions = [
+            (10, 10),                                     # Top-Left
+            (10, width - 42),                             # Top-Right
+            (height - 42, 10),                            # Bottom-Left
+            (height - 42, width - 42)                     # Bottom-Right
+        ]
 
-        #E Re-stitch into the center and save as Lossless PNG
+        # Process each patch individually so the AI blends the text into the local background
+        for top, left in positions:
+            # 1. Extract the specific 32x32 patch for this corner
+            patch = original_img.crop((left, top, left + 32, top + 32)) 
+            patch_array = np.array(patch).astype('float32') / 255.0
+            patch_input = np.expand_dims(patch_array, axis=0)
 
-        full_res_array[top:top+32, left:left+32, :] = stego_patch_8bit
+            # 2. Run AI Inference (The AI learns to hide the data inside THESE specific pixels)
+            predictions = model.predict([patch_input, bits_input])
+            stego_patch = np.clip(predictions[0][0], 0, 1)
+            stego_patch_8bit = np.round(stego_patch * 255).astype(np.uint8)
+
+            # 3. Re-stitch the newly generated patch back into its exact location
+            full_res_array[top:top+32, left:left+32, :] = stego_patch_8bit
+
+        # Finalize the image
         stego_final = Image.fromarray(full_res_array)
         
         output_filename = 'stego_full_res.png'
@@ -67,38 +77,55 @@ def extract_content(request):
             key_bytes = request.POST.get('secret_key').strip().encode('utf-8')
             final_key = key_bytes.ljust(16, b'\0')[:16]
 
-            # 1. Open Image and Crop Center Patch
+            # 1. Open Image and Define 4 Backup Positions
             img = Image.open(stego_file).convert('RGB')
             width, height = img.size
-            left = (width - 32) // 2
-            top = (height - 32) // 2
+            positions = [
+                (10, 10),                                     # Top-Left
+                (10, width - 42),                             # Top-Right
+                (height - 42, 10),                            # Bottom-Left
+                (height - 42, width - 42)                     # Bottom-Right
+            ]
             
-            patch = img.crop((left, top, left + 32, top + 32))
-            patch_array = np.array(patch).astype('float32') / 255.0
-            patch_input = np.expand_dims(patch_array, axis=0)
-
-            # 2. AI Decoding
             decoder = model.get_layer("Decoder")
-            extract_preds = decoder.predict(patch_input)
-            extracted_bits = extract_preds[0]
-            quantized_bits = (extracted_bits > 0.5).astype(int)
-            
-            # 3. Enhanced Recovery Logic
-            if np.max(extracted_bits) < 0.1:
-                decoded_text = "No hidden data detected. Please ensure you are using the original PNG result."
-            else:
+            decoded_text = None
+
+            # 2. Try each position until we get a successful decryption
+            for top, left in positions:
                 try:
-                    # Attempt standard extraction
+                    # Crop the specific 32x32 patch
+                    patch = img.crop((left, top, left + 32, top + 32))
+                    patch_array = np.array(patch).astype('float32') / 255.0
+                    patch_input = np.expand_dims(patch_array, axis=0)
+
+                    # AI Decoding
+                    extract_preds = decoder.predict(patch_input)
+                    extracted_bits = extract_preds[0]
+                    quantized_bits = (extracted_bits > 0.5).astype(int)
+                    
+                    # If the patch looks completely empty, skip to the next one
+                    if np.max(extracted_bits) < 0.1:
+                        continue 
+
+                    # Attempt AES Decryption
                     raw_text = security_utils.bits_to_text(quantized_bits, final_key)
                     
                     # Clean the result
-                    decoded_text = "".join([c for c in raw_text if c.isprintable()])
-                    decoded_text = decoded_text.strip('\x00').strip()
+                    clean_text = "".join([c for c in raw_text if c.isprintable()])
+                    clean_text = clean_text.strip('\x00').strip()
 
-                    if not decoded_text:
-                        decoded_text = "Decryption successful, but the message is empty. Check if the image was compressed."
+                    # If we got actual text, we win! Save it and break the loop.
+                    if clean_text and "Garbage" not in clean_text and "Error" not in clean_text:
+                        decoded_text = clean_text
+                        break 
+                        
                 except Exception:
-                    decoded_text = "Decryption failed. The hidden bits were corrupted (avoid JPEG/WhatsApp)."
+                    # This specific patch failed (due to cropping/corruption). Try the next.
+                    continue
+
+            # 3. Final Check: Did all 4 patches fail?
+            if not decoded_text:
+                 decoded_text = "Decryption failed. All patches were corrupted or missing :("
 
         except Exception as e:
             decoded_text = f"Extraction Error: {str(e)}"
