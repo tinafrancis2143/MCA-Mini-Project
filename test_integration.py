@@ -13,7 +13,7 @@ def clip_pixels(x):
     return tf.clip_by_value(x, 0.0, 1.0)
 
 print("Loading your trained AI model...")
-model = load_model('stego_model_v2.keras',custom_objects={'tf': tf,'clip_by_value': tf.clip_by_value},safe_mode=False)
+model = load_model('stego_model_v4.keras',custom_objects={'tf': tf,'clip_by_value': tf.clip_by_value},safe_mode=False)
 print("Model loaded! The brain is ready.")
 
 #load cifar10 dataset
@@ -29,7 +29,7 @@ cover_image = x_test[20]
 cover_input = np.expand_dims(cover_image,axis=0)  #axis=0 creates a fake batch of size 1
 
 #defining secret text
-secret_text = "kuttan"
+secret_text = "mcacet"
 print(f"Hiding Message: '{secret_text}'")
 secret_bits = text_to_bits(secret_text)
 secret_input = np.expand_dims(secret_bits,axis=0)

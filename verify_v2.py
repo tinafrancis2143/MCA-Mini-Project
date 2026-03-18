@@ -1,13 +1,22 @@
+#-------------MODEL EVALUATION AND VISUAL DIAGNOSTIC---------------#
+
 import numpy as np
 import tensorflow as tf
 from tensorflow.keras.models import load_model
 from tensorflow.keras.datasets import cifar10
 import matplotlib.pyplot as plt
 
-MODEL_PATH = 'stego_model_v2.keras'
+import builtins
+builtins.tf = tf 
+
+# 2. Define a wrapper to help Keras identify the operation
+def clip_pixels(x):
+    return tf.clip_by_value(x, 0.0, 1.0)
+
+MODEL_PATH = 'stego_model_v4.keras'
 NUM_TESTS = 100
 
-print(f"⏳ Loading V2 Model from '{MODEL_PATH}'...")
+print(f"⏳ Loading V4 Model from '{MODEL_PATH}'...")
 model = load_model(MODEL_PATH, custom_objects={'tf': tf}, safe_mode=False)
 
 (_, _), (x_test, _) = cifar10.load_data()
@@ -43,7 +52,7 @@ for i in range(NUM_TESTS):
 accuracy = 100 * (1 - (total_bit_errors / total_bits))
 
 print("\n" + "="*50)
-print(f"🏆 V2 MODEL PERFORMANCE REPORT")
+print(f"🏆 V4 MODEL PERFORMANCE REPORT")
 print("="*50)
 print(f"✅ Bit Accuracy:      {accuracy:.4f}%")
 print(f"✅ Perfect Messages:  {perfect_recoveries} / {NUM_TESTS}")
@@ -81,6 +90,6 @@ diff = np.abs(cover - stego) * 10
 plt.imshow(diff)
 plt.axis('off')
 
-plt.savefig("comparison_v2.png")
+plt.savefig("comparison_v3.png")
 print("✅ Saved! Open 'comparison_v2.png' to see the difference.")
 plt.show()

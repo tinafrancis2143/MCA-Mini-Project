@@ -13,6 +13,10 @@ DEFAULT_KEY = b'mca_project_2026'  #b means bytes : encryption works on raw byte
 
 def text_to_bits(text,key=DEFAULT_KEY):
 
+    # Ensures key is exactly 16 bytes even if a short string is passed
+    if isinstance(key, str): key = key.encode()
+    key = key.ljust(16, b'\0')[:16]
+
     #validates length
     if len(text)>9:       #'cause 31 byte + 1 byte for length info=32 bytes (256 bits) and with 3x repitition 
         print(f"⚠️Warning : Text truncated  to 9 characters for error correction !!")
@@ -51,6 +55,9 @@ def text_to_bits(text,key=DEFAULT_KEY):
 
 
 def bits_to_text(bit_array,key=DEFAULT_KEY):
+
+    if isinstance(key, str): key = key.encode()
+    key = key.ljust(16, b'\0')[:16]
 
     # converting floats back to integrers
     bits = (bit_array>0.5).astype(np.uint8)

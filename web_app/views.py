@@ -7,7 +7,7 @@ from PIL import Image
 import security_utils
 
 # 1. Global Model Loading
-MODEL_PATH = os.path.join(settings.BASE_DIR, 'stego_model_v2.keras')
+MODEL_PATH = os.path.join(settings.BASE_DIR, 'stego_model_v3.keras')
 model = tf.keras.models.load_model(MODEL_PATH, custom_objects={'tf': tf}, safe_mode=False)
 
 def home(request):
@@ -70,62 +70,57 @@ def hide_content(request):
     return render(request, 'hide.html')
 
 def extract_content(request):
-    """Extracts and Decrypts hidden message from the top-left patch"""
+    """Extracts and Decrypts hidden message using the best available patch"""
     if request.method == 'POST' and request.FILES.get('stego_image'):
         try:
             stego_file = request.FILES['stego_image']
             key_bytes = request.POST.get('secret_key').strip().encode('utf-8')
             final_key = key_bytes.ljust(16, b'\0')[:16]
 
-            # 1. Open Image and Define 4 Backup Positions
             img = Image.open(stego_file).convert('RGB')
             width, height = img.size
+            
+            # Exact coordinates from your hide_content logic
             positions = [
-                (10, 10),                                     # Top-Left
-                (10, width - 42),                             # Top-Right
-                (height - 42, 10),                            # Bottom-Left
-                (height - 42, width - 42)                     # Bottom-Right
+                (10, 10),                        # Top-Left
+                (10, width - 42),                # Top-Right
+                (height - 42, 10),               # Bottom-Left
+                (height - 42, width - 42)        # Bottom-Right
             ]
             
             decoder = model.get_layer("Decoder")
-            decoded_text = None
+            
+            best_message = "Decryption failed. Data might be too corrupted."
+            found_valid = False
 
-            # 2. Try each position until we get a successful decryption
             for top, left in positions:
                 try:
-                    # Crop the specific 32x32 patch
+                    # 1. Extract and Normalize
                     patch = img.crop((left, top, left + 32, top + 32))
                     patch_array = np.array(patch).astype('float32') / 255.0
                     patch_input = np.expand_dims(patch_array, axis=0)
 
-                    # AI Decoding
-                    extract_preds = decoder.predict(patch_input)
+                    # 2. AI Prediction
+                    extract_preds = decoder.predict(patch_input, verbose=0)
                     extracted_bits = extract_preds[0]
+                    
+                    # 3. Convert to Bits (0 or 1)
                     quantized_bits = (extracted_bits > 0.5).astype(int)
                     
-                    # If the patch looks completely empty, skip to the next one
-                    if np.max(extracted_bits) < 0.1:
-                        continue 
-
-                    # Attempt AES Decryption
+                    # 4. Attempt Decryption
+                    # We call bits_to_text and see if it looks like real data
                     raw_text = security_utils.bits_to_text(quantized_bits, final_key)
                     
-                    # Clean the result
-                    clean_text = "".join([c for c in raw_text if c.isprintable()])
-                    clean_text = clean_text.strip('\x00').strip()
+                    # If we got a result that isn't the "Error" string, we take it!
+                    if raw_text and "Error" not in raw_text and "Garbage" not in raw_text:
+                        best_message = raw_text.strip()
+                        found_valid = True
+                        break # Stop at the first successful patch!
 
-                    # If we got actual text, we win! Save it and break the loop.
-                    if clean_text and "Garbage" not in clean_text and "Error" not in clean_text:
-                        decoded_text = clean_text
-                        break 
-                        
                 except Exception:
-                    # This specific patch failed (due to cropping/corruption). Try the next.
                     continue
 
-            # 3. Final Check: Did all 4 patches fail?
-            if not decoded_text:
-                 decoded_text = "Decryption failed. All patches were corrupted or missing :("
+            decoded_text = best_message
 
         except Exception as e:
             decoded_text = f"Extraction Error: {str(e)}"

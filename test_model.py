@@ -12,7 +12,7 @@ def clip_pixels(x):
 
 # 3. Load the model with all possible name mappings
 full_model = tf.keras.models.load_model(
-    "stego_model.keras",
+    "stego_model_v4.keras",
     custom_objects={'tf': tf, 'clip_by_value': tf.clip_by_value},
     compile=False,
     safe_mode=False

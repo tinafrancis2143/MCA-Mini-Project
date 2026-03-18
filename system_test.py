@@ -7,7 +7,7 @@ from tensorflow.keras.datasets import cifar10
 
 
 #configuration
-MODEL_PATH = 'stego_model_v2.keras'
+MODEL_PATH = 'stego_model_v4.keras'
 TEST_IMAGE = 'cover.png'
 SECRET_MESSAGE = "ragdeep"
 SECRET_KEY = "1234".encode('utf-8').ljust(16, b'\0')[:16]
@@ -41,10 +41,9 @@ def run_test():
 
     decoder = model.get_layer("Decoder")
 
-    # We use the 'decoder' you extracted, NOT the main 'model'
+  
     extract_preds = decoder.predict(stego_input)
     
-    # The decoder only outputs one thing (the bits), so we just grab index 0
     recovered_bits = extract_preds[0]
 
     

@@ -19,7 +19,7 @@ try:
     cropped_image.save("attack_crop.png","PNG")
     print("✅ Attack 2 Complete: Saved damaged file as 'attack_crop.png'")
 
-    print("\n🔥 Attacks successfully generated! Time to test them in the UI.")
+    print("\n Attacks successfully generated! Test them in the UI.")
 
 except FileNotFoundError:
     print(f"❌ Error: Could not find '{file_name}'. Make sure you hid a message and saved the image first!")
