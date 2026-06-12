@@ -1,34 +1,81 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>DeepStego | Secure Extraction</title>
-    <style>
-        body { background-color: #0d1117; color: #c9d1d9; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 50px; }
-        .teal { color: #2dd4bf; }
-        .card { background: #161b22; border: 1px solid #30363d; padding: 30px; border-radius: 15px; width: 450px; text-align: left; }
-        input, button { width: 100%; padding: 12px; margin-top: 10px; border-radius: 8px; border: 1px solid #30363d; background: #0d1117; color: white; box-sizing: border-box; }
-        button { background: #2dd4bf; color: #0d1117; font-weight: bold; cursor: pointer; border: none; margin-top: 25px; }
-        button:hover { background: #14b8a6; }
-        .instruction { font-size: 0.9em; color: #8b949e; margin-bottom: 5px; margin-top: 15px; }
-    </style>
-</head>
-<body>
-    <h1>🔓 Message <span class="teal">Extraction Lab</span></h1>
-    <div class="card">
-        <form action="/extract/" method="POST" enctype="multipart/form-data">
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 40px auto; padding: 0 20px;">
+    <div class="glass-card" style="padding: 40px; border-radius: 20px; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(0, 206, 201, 0.15); backdrop-filter: blur(10px);">
+        
+        <h2 style="font-family: 'Share Tech Mono'; color: var(--teal-main); text-align: center; margin-bottom: 10px; letter-spacing: 2px;">
+            {% if 'hide' in request.path %}HIDE A MESSAGE{% else %}READ A MESSAGE{% endif %}
+        </h2>
+        <p style="color: #666; text-align: center; font-size: 0.9rem; margin-bottom: 30px;">
+            {% if 'hide' in request.path %}Embed your secret text into an image.{% else %}Upload an image to reveal the hidden secret.{% endif %}
+        </p>
+        
+        <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
             
-            <p class="instruction">1. Upload the Stego Image:</p>
-            <input type="file" name="stego_image" accept="image/*" required>
+            <div style="margin-bottom: 25px;">
+                <label style="display:block; color:var(--teal-main); font-size: 0.75rem; font-weight: bold; margin-bottom: 10px; letter-spacing: 1px;">
+                    1. SELECT {% if 'hide' in request.path %}BACKGROUND{% else %}PROTECTED{% endif %} IMAGE
+                </label>
+                
+                <input type="file" id="imageInput" name="{% if 'hide' in request.path %}cover_image{% else %}stego_image{% endif %}" accept="image/*" required 
+                       style="width:100%; color:#888; background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; border: 1px dashed #444; cursor: pointer;">
+                
+                <div id="previewContainer" style="margin-top: 20px; display: none; text-align: center;">
+                    <p style="color: #555; font-size: 0.75rem; margin-bottom: 10px;">Selected File:</p>
+                    <img id="imagePreview" src="#" alt="Preview" style="max-width: 100%; max-height: 200px; border-radius: 10px; border: 1px solid var(--teal-dark); box-shadow: 0 0 20px rgba(0, 206, 201, 0.1);">
+                </div>
+            </div>
 
-            <p class="instruction">2. Enter AES Security Key:</p>
-            <input type="password" name="secret_key" placeholder="Key used during encoding" required>
+            {% if 'hide' in request.path %}
+            <div style="margin-bottom: 25px;">
+                <label style="display:block; color:var(--teal-main); font-size: 0.75rem; font-weight: bold; margin-bottom: 10px; letter-spacing: 1px;">2. YOUR SECRET MESSAGE</label>
+                <textarea name="secret_text" placeholder="Type the message you want to hide..." required 
+                          style="width:100%; background:rgba(0,0,0,0.5); border:1px solid #333; color:white; height:100px; padding: 15px; border-radius: 8px; box-sizing: border-box; outline: none; font-family: inherit; resize: none; transition: 0.3s;"></textarea>
+            </div>
+            {% endif %}
 
-            <button type="submit">DECODE & DECRYPT</button>
+            <div style="margin-bottom: 30px;">
+                <label style="display:block; color:var(--teal-main); font-size: 0.75rem; font-weight: bold; margin-bottom: 10px; letter-spacing: 1px;">
+                    {% if 'hide' in request.path %}3.{% else %}2.{% endif %} SECURITY PASSWORD
+                </label>
+                <input type="text" name="secret_key" placeholder="Enter password" required 
+                       style="width:100%; background:rgba(0,0,0,0.5); border:1px solid #333; color:white; padding:15px; border-radius: 8px; box-sizing: border-box; outline: none; transition: 0.3s;">
+                <small style="color: #444; font-size: 0.7rem; display: block; margin-top: 8px;">
+                    * You must use the correct password to {% if 'hide' in request.path %}lock{% else %}unlock{% endif %} the data.
+                </small>
+            </div>
+
+            <button type="submit" class="btn-teal" style="width:100%; padding: 16px; font-weight: bold; font-size: 1rem; cursor: pointer; border-radius: 8px; transition: 0.3s;">
+                {% if 'hide' in request.path %}START HIDING MESSAGE{% else %}REVEAL HIDDEN MESSAGE{% endif %} →
+            </button>
         </form>
     </div>
-    <br>
-    <a href="/" style="color: #8b949e; text-decoration: none;">← Back to Dashboard</a>
-</body>
-</html>
+</div>
+
+<script>
+    const imageInput = document.getElementById('imageInput');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewContainer = document.getElementById('previewContainer');
+
+    imageInput.onchange = evt => {
+        const [file] = imageInput.files;
+        if (file) {
+            imagePreview.src = URL.createObjectURL(file);
+            previewContainer.style.display = 'block';
+        }
+    }
+</script>
+
+<style>
+    textarea:focus, input:focus {
+        border-color: var(--teal-main) !important;
+        background: rgba(0, 206, 201, 0.05) !important;
+    }
+    .btn-teal:hover {
+        transform: scale(1.02);
+        box-shadow: 0 0 20px rgba(0, 206, 201, 0.3);
+    }
+</style>
+{% endblock %}

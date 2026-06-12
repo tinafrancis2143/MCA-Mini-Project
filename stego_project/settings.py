@@ -117,8 +117,13 @@ USE_TZ = True
 
 import os
 
+LOGIN_URL = 'login'
+
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+LOGIN_REDIRECT_URL = 'home'  # Redirect to your dashboard after login
+LOGOUT_REDIRECT_URL = 'landing'

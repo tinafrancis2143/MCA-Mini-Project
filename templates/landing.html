@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="text-align: center; padding-top: 80px;">
+    <div class="hero-section animate-fade-in">
+        <h1 style="font-family: 'Share Tech Mono'; color: var(--teal-main); font-size: 3.5rem; letter-spacing: 8px; margin-bottom: 10px;">DEEPSTEGO</h1>
+        <p style="color: #81ecec; letter-spacing: 2px; font-size: 1.1rem; text-transform: uppercase; font-weight: 300;">Hide Your Data in Plain Sight</p>
+        
+        <div style="max-width: 600px; margin: 30px auto; line-height: 1.8; color: #b2bec3; font-size: 1.1rem;">
+            Transform your images into secure data carriers using AI-powered steganography — invisible, encrypted, and tamper-resistant
+        </div>
+
+        <div style="display: flex; gap: 20px; justify-content: center; margin-top: 50px;">
+            <a href="{% url 'login' %}" class="btn-teal" style="min-width: 180px;">LOG IN</a>
+            <a href="{% url 'signup' %}" class="btn-teal btn-outline" style="min-width: 180px;">CREATE ACCOUNT</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hero-section {
+        background: radial-gradient(circle, rgba(0, 206, 201, 0.08) 0%, transparent 75%);
+        padding: 60px;
+        border-radius: 50px; /* Changed from 50% to look better on wide screens */
+    }
+
+    /* Fixing the visibility bug on the outline button */
+    .btn-outline {
+        background: transparent !important;
+        border: 2px solid var(--teal-main);
+        color: var(--teal-main) !important;
+        transition: all 0.3s ease;
+    }
+
+    .btn-outline:hover {
+        background: var(--teal-main) !important;
+        color: #000 !important; /* Forces text to stay dark/visible when background turns teal */
+        box-shadow: 0 0 20px rgba(0, 206, 201, 0.4);
+    }
+
+    .animate-fade-in {
+        animation: fadeIn 1.2s ease-out;
+    }
+
+    @keyframes fadeIn { 
+        from { opacity: 0; transform: translateY(20px); } 
+        to { opacity: 1; transform: translateY(0); } 
+    }
+</style>
+{% endblock %}

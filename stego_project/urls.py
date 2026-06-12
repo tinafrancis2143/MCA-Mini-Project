@@ -16,16 +16,26 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from web_app.views import home,hide_content,extract_content
 from django.conf import settings
 from django.conf.urls.static import static
-
+from django.contrib.auth import views as auth_views
+# FIX: Import the whole views file so we can access signup and landing
+from web_app import views 
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('',home,name='home'),
-    path('hide/', hide_content, name='hide'),
-    path('extract/', extract_content, name='extract')
+
+    # Authentication Paths
+    path('login/', auth_views.LoginView.as_view(template_name='login.html'), name='login'),
+    path('logout/', auth_views.LogoutView.as_view(), name='logout'),
+    path('signup/', views.signup, name='signup'), # Points to the function in views.py
+
+    # Navigation Paths
+    path('', views.landing, name='landing'),      # NEW: The Start/Landing Page
+    path('dashboard/', views.home, name='home'),  # Dashboard moved to /dashboard/
+    path('hide/', views.hide_content, name='hide'),
+    path('extract/', views.extract_content, name='extract'),
 ]
+
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

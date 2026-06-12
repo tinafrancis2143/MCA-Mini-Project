@@ -1,52 +1,102 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>DeepStego | Secure AI Dashboard</title>
-    <style>
-        body {
-            background-color: #0d1117; /* Cyber Dark */
-            color: #c9d1d9;
-            font-family: 'Segoe UI', sans-serif;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            height: 100vh; margin: 0;
-        }
-        h1 { color: #56e9a4; font-size: 2.5rem; margin-bottom: 10px; }
-        .teal { color: #3beed6; }
-        .container { display: flex; gap: 40px; margin-top: 30px; }
-        .card {
-            background: #161b22; border: 1px solid #30363d;
-            padding: 40px; border-radius: 15px; width: 220px;
-            text-align: center; transition: 0.3s; cursor: pointer;
-            text-decoration: none; color: inherit;
-        }
-        .card:hover { border-color: #2dd4bf; transform: translateY(-5px); box-shadow: 0 0 20px rgba(45, 212, 191, 0.2); }
-        .icon { font-size: 3rem; margin-bottom: 15px; display: block; }
-        .status-bar {
-            position: fixed; bottom: 0; width: 100%; background: #010409;
-            padding: 10px; text-align: center; font-size: 0.8rem; border-top: 1px solid #30363d;
-        }
-    </style>
-</head>
-<body>
-    <h1>🛡️ DeepStego <span class="teal">Dashboard</span></h1>
-    <p>Secure AI-Based Tamper Resistant Steganography System (V2)</p>
+{% extends "base.html" %}
 
-    <div class="container">
-        <a href="/hide/" class="card">
-            <span class="icon">🔒</span>
-            <h3>Hide Content</h3>
-            <p>Encrypt & Embed Data</p>
-        </a>
-        <a href="/extract/" class="card">
-            <span class="icon">🛡️</span>
-            <h3>Extract Content</h3>
-            <p>Recover & Decrypt Data</p>
-        </a>
-    </div>
+{% block content %}
+<div style="text-align: center; padding-top: 50px;">
+    <h1 style="font-family: 'Share Tech Mono'; color: var(--teal-main); font-size: 3rem; letter-spacing: 4px; margin-bottom: 5px;">DASHBOARD</h1>
+    <p style="color: #666; letter-spacing: 2px; font-size: 1rem; text-transform: uppercase;">Welcome, {{ user.username }}</p>
 
-    <div class="status-bar">
-        STATUS: SYSTEM ONLINE | MODEL V2 LOADED | AES-CTR ENABLED | CET MCA 2026
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 40px; margin-top: 60px; padding: 0 40px;">
+        
+        <a href="{% url 'hide' %}" class="hub-card animate-fade-in" style="text-decoration: none;">
+            <div class="icon-circle">🔒</div>
+            <h2 style="color: var(--teal-main); margin: 25px 0 15px 0; font-size: 2rem; letter-spacing: 1px;">HIDE A MESSAGE</h2>
+            <p style="color: #bbb; line-height: 1.8; padding: 0 30px; font-size: 1.05rem;">
+                Select a background image and type a secret message. 
+                Our AI will hide the text so it's completely invisible.
+            </p>
+            <div class="action-btn">START NOW →</div>
+        </a>
+
+        <a href="{% url 'extract' %}" class="hub-card animate-fade-in" style="text-decoration: none; animation-delay: 0.2s;">
+            <div class="icon-circle">👁️</div>
+            <h2 style="color: var(--teal-main); margin: 25px 0 15px 0; font-size: 2rem; letter-spacing: 1px;">READ A MESSAGE</h2>
+            <p style="color: #bbb; line-height: 1.8; padding: 0 30px; font-size: 1.05rem;">
+                Already have a protected image? Upload it here and enter the 
+                password to reveal the hidden secret.
+            </p>
+            <div class="action-btn">REVEAL NOW →</div>
+        </a>
+
     </div>
-</body>
-</html>
+</div>
+
+<style>
+    .hub-card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(0, 206, 201, 0.15);
+        backdrop-filter: blur(12px);
+        padding: 60px 20px;
+        border-radius: 24px;
+        transition: all 0.4s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hub-card:hover {
+        transform: translateY(-12px);
+        background: rgba(0, 206, 201, 0.05);
+        border-color: var(--teal-main);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), 0 0 15px rgba(0, 206, 201, 0.1);
+    }
+
+    .icon-circle {
+        font-size: 3.5rem;
+        width: 110px;
+        height: 110px;
+        background: rgba(0, 206, 201, 0.05);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.4s ease;
+        border: 1px solid rgba(0, 206, 201, 0.2);
+    }
+
+    .hub-card:hover .icon-circle {
+        background: var(--teal-main);
+        color: #000;
+        transform: scale(1.1);
+        box-shadow: 0 0 25px var(--teal-main);
+    }
+
+    .action-btn {
+        margin-top: 40px;
+        color: var(--teal-main);
+        font-weight: bold;
+        letter-spacing: 2px;
+        font-size: 0.9rem;
+        padding: 10px 25px;
+        border: 1px solid rgba(0, 206, 201, 0.3);
+        border-radius: 30px;
+        transition: 0.3s;
+    }
+
+    .hub-card:hover .action-btn {
+        background: var(--teal-main);
+        color: #000;
+    }
+
+    .animate-fade-in {
+        animation: slideUp 0.8s ease-out forwards;
+        opacity: 0;
+    }
+
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}

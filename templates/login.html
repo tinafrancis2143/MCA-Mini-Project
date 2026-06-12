@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 70vh;">
+    <div class="glass-card" style="width: 100%; max-width: 400px; padding: 40px; border-radius: 15px;">
+        <h2 style="font-family: 'Share Tech Mono'; color: var(--teal-main); text-align: center; margin-bottom: 10px; letter-spacing: 2px;">WELCOME BACK</h2>
+        <p style="color: #666; text-align: center; font-size: 0.9rem; margin-bottom: 30px;">Access your secure dashboard</p>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div style="margin-bottom: 20px; text-align: left;">
+                <label style="font-size: 0.8rem; color: var(--teal-main); font-weight: bold; display: block; margin-bottom: 8px;">USERNAME</label>
+                <input type="text" name="username" placeholder="Enter your username" required 
+                       style="width:100%; padding:12px; background:rgba(0,0,0,0.6); border:1px solid #333; color:white; border-radius: 5px; box-sizing: border-box; outline: none;"
+                       onfocus="this.style.border='1px solid var(--teal-main)'"
+                       onblur="this.style.border='1px solid #333'">
+            </div>
+
+            <div style="margin-bottom: 25px; text-align: left;">
+                <label style="font-size: 0.8rem; color: var(--teal-main); font-weight: bold; display: block; margin-bottom: 8px;">PASSWORD</label>
+                <input type="password" name="password" placeholder="Enter your password" required 
+                       style="width:100%; padding:12px; background:rgba(0,0,0,0.6); border:1px solid #333; color:white; border-radius: 5px; box-sizing: border-box; outline: none;"
+                       onfocus="this.style.border='1px solid var(--teal-main)'"
+                       onblur="this.style.border='1px solid #333'">
+            </div>
+
+            {% if form.non_field_errors %}
+                <div style="margin-bottom: 20px; padding: 10px; background: rgba(255, 118, 117, 0.1); border-left: 3px solid #ff7675;">
+                    {% for error in form.non_field_errors %}
+                        <small style="color: #ff7675; font-size: 0.8rem; display: block;">{{ error }}</small>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <button type="submit" class="btn-teal" style="width: 100%; padding: 14px; font-weight: bold; cursor: pointer; letter-spacing: 1px;">
+                LOG IN
+            </button>
+        </form>
+
+        <p style="text-align: center; color: #555; font-size: 0.85rem; margin-top: 25px;">
+            Don't have an account? <a href="{% url 'signup' %}" style="color: var(--teal-main); text-decoration: none; font-weight: bold;">Sign Up</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,6 +1,6 @@
 from security_utils import text_to_bits, bits_to_text
 
-print("--- 🔒 STEP 1 VERIFICATION ---")
+print("--- STEP 1 VERIFICATION ---")
 
 # 1. Define a message
 original = "Final Year Project 2026"

@@ -1,48 +1,70 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>DeepStego | Secure Hiding</title>
-    <style>
-        body { background-color: #0d1117; color: #c9d1d9; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 50px; }
-        .teal { color: #2dd4bf; }
-        .card { background: #161b22; border: 1px solid #30363d; padding: 30px; border-radius: 15px; width: 500px; }
-        input, button { width: 100%; padding: 12px; margin-top: 10px; border-radius: 8px; border: 1px solid #30363d; background: #0d1117; color: white; }
-        button { background: #2dd4bf; color: #0d1117; font-weight: bold; cursor: pointer; border: none; }
-        button:hover { background: #14b8a6; }
-        .preview-box { margin-top: 20px; text-align: center; }
-        #imagePreview { max-width: 100%; border-radius: 10px; display: none; margin-top: 10px; border: 1px solid #2dd4bf; }
-    </style>
-</head>
-<body>
-    <h1>🔒 Secure <span class="teal">Encoding Lab</span></h1>
-    <div class="card">
-        <form action="/hide/" method="POST" enctype="multipart/form-data">
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 40px auto; padding: 0 20px;">
+    <div class="glass-card" style="padding: 40px; border-radius: 20px; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(0, 206, 201, 0.15); backdrop-filter: blur(10px);">
+        
+        <h2 style="font-family: 'Share Tech Mono'; color: var(--teal-main); text-align: center; margin-bottom: 10px; letter-spacing: 2px;">HIDE A MESSAGE</h2>
+        <p style="color: #666; text-align: center; font-size: 0.9rem; margin-bottom: 30px;">Choose an image and enter your secret text.</p>
+        
+        <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
-            <label>1. Select Cover Image (PNG/JPG):</label>
-            <input type="file" name="cover_image" accept="image/*" required onchange="previewImage(event)">
-            <img id="imagePreview" />
+            
+            <div style="margin-bottom: 25px;">
+                <label style="display:block; color:var(--teal-main); font-size: 0.75rem; font-weight: bold; margin-bottom: 10px; letter-spacing: 1px;">1. SELECT BACKGROUND IMAGE</label>
+                
+                <input type="file" id="imageInput" name="cover_image" accept="image/*" required 
+                       style="width:100%; color:#888; background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; border: 1px dashed #444; cursor: pointer;">
+                
+                <div id="previewContainer" style="margin-top: 20px; display: none; text-align: center;">
+                    <p style="color: #555; font-size: 0.75rem; margin-bottom: 10px;">Selected Image:</p>
+                    <img id="imagePreview" src="#" alt="Preview" style="max-width: 100%; max-height: 200px; border-radius: 10px; border: 1px solid var(--teal-dark); box-shadow: 0 0 20px rgba(0, 206, 201, 0.1);">
+                </div>
+            </div>
 
-            <label style="display:block; margin-top:20px;">2. Secret Message (Max 9 characters):</label>
-            <input type="text" name="secret_text" placeholder="e.g., MCA 2026" maxlength="9" required>
+            <div style="margin-bottom: 25px;">
+                <label style="display:block; color:var(--teal-main); font-size: 0.75rem; font-weight: bold; margin-bottom: 10px; letter-spacing: 1px;">2. YOUR SECRET MESSAGE(upto 9 characters)</label>
+                <textarea name="secret_text" placeholder="Type the message you want to hide..." required 
+                          style="width:100%; background:rgba(0,0,0,0.5); border:1px solid #333; color:white; height:100px; padding: 15px; border-radius: 8px; box-sizing: border-box; outline: none; font-family: inherit; resize: none; transition: 0.3s;"></textarea>
+            </div>
 
-            <label style="display:block; margin-top:20px;">3. AES Encryption Key:</label>
-            <input type="password" name="secret_key" placeholder="Enter security key" required>
+            <div style="margin-bottom: 30px;">
+                <label style="display:block; color:var(--teal-main); font-size: 0.75rem; font-weight: bold; margin-bottom: 10px; letter-spacing: 1px;">3. SECURITY PASSWORD</label>
+                <input type="text" name="secret_key" placeholder="Enter a password to lock this message" required 
+                       style="width:100%; background:rgba(0,0,0,0.5); border:1px solid #333; color:white; padding:15px; border-radius: 8px; box-sizing: border-box; outline: none; transition: 0.3s;">
+                <small style="color: #444; font-size: 0.7rem; display: block; margin-top: 8px;">* Important: You will need this password to find the message later.</small>
+            </div>
 
-            <button type="submit">GENERATE STEGO IMAGE</button>
+            <button type="submit" class="btn-teal" style="width:100%; padding: 16px; font-weight: bold; font-size: 1rem; cursor: pointer; border-radius: 8px; transition: 0.3s;">
+                START HIDING MESSAGE →
+            </button>
         </form>
     </div>
+</div>
 
-    <script>
-        function previewImage(event) {
-            var reader = new FileReader();
-            reader.onload = function(){
-                var output = document.getElementById('imagePreview');
-                output.src = reader.result;
-                output.style.display = 'block';
-            };
-            reader.readAsDataURL(event.target.files[0]);
+<script>
+    const imageInput = document.getElementById('imageInput');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewContainer = document.getElementById('previewContainer');
+
+    imageInput.onchange = evt => {
+        const [file] = imageInput.files;
+        if (file) {
+            imagePreview.src = URL.createObjectURL(file);
+            previewContainer.style.display = 'block';
         }
-    </script>
-</body>
-</html>
+    }
+</script>
+
+<style>
+    /* Adding focus effects for better UI feel */
+    textarea:focus, input:focus {
+        border-color: var(--teal-main) !important;
+        background: rgba(0, 206, 201, 0.05) !important;
+    }
+    .btn-teal:hover {
+        transform: scale(1.02);
+        box-shadow: 0 0 20px rgba(0, 206, 201, 0.3);
+    }
+</style>
+{% endblock %}

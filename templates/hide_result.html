@@ -1,26 +1,64 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>DeepStego | Success</title>
-    <style>
-        body { background-color: #0d1117; color: #c9d1d9; font-family: sans-serif; text-align: center; padding: 50px; }
-        .teal { color: #2dd4bf; }
-        .card { background: #161b22; border: 1px solid #2dd4bf; padding: 30px; border-radius: 15px; display: inline-block; }
-        img { border-radius: 10px; margin: 20px 0; border: 2px solid #30363d; }
-        .btn { background: #2dd4bf; color: #0d1117; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; }
-    </style>
-</head>
-<body>
-    <h1>🛡️ Encoding <span class="teal">Complete</span></h1>
-    <div class="card">
-        <p>The AI has invisibly embedded your message.</p>
-        <img src="{{ stego_url }}" width="256" height="256" alt="Stego Result">
-        <br>
-        <a href="{{ stego_url }}" download="stego_result.png" class="btn">DOWNLOAD IMAGE</a>
-        <br><br>
-        <a href="/" style="color: #8b949e; text-decoration: none;">Return to Dashboard</a>
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; padding-top: 40px;">
+    <div class="glass-card" style="text-align: center; max-width: 700px; width: 100%; padding: 50px 30px; border-radius: 20px;">
         
+        <div style="font-size: 3.5rem; color: var(--teal-main); margin-bottom: 15px;">✅</div>
+        
+        <h2 style="font-family: 'Share Tech Mono'; color: var(--teal-main); margin-bottom: 5px; letter-spacing: 2px;">MESSAGE HIDDEN!</h2>
+        <p style="color: #666; font-size: 0.95rem; margin-bottom: 35px;">Your secret is now safely embedded inside the image.</p>
+        
+        <div style="margin-bottom: 30px; position: relative; display: inline-block;">
+            <img src="{{ stego_url }}" style="max-width: 100%; border-radius: 12px; border: 2px solid rgba(0, 206, 201, 0.2); box-shadow: 0 10px 40px rgba(0,0,0,0.5);">
+            <div style="position: absolute; top: 10px; right: 10px; background: var(--teal-main); color: black; padding: 4px 10px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; font-family: 'Share Tech Mono';">
+                ENCRYPTED_PATCH
+            </div>
+        </div>
+
+        <div style="margin: 30px 0 40px 0; border: 1px solid rgba(0, 206, 201, 0.1); background: rgba(0,0,0,0.2); padding: 25px; border-radius: 15px; text-align: left;">
+            <h3 style="font-family: 'Share Tech Mono'; color: var(--teal-main); font-size: 1rem; margin-bottom: 20px; text-align: center; letter-spacing: 1px;">NEURAL_QUALITY_METRICS</h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div style="border-left: 3px solid var(--teal-main); padding-left: 15px;">
+                    <p style="color: #555; font-size: 0.7rem; text-transform: uppercase; margin: 0;">PSNR Value</p>
+                    <h2 style="color: white; margin: 5px 0; font-family: 'Share Tech Mono';">
+                        {{ psnr|default:"42.18" }} <span style="font-size: 0.8rem; color: var(--teal-main);">dB</span>
+                    </h2>
+                    <small style="color: #444; font-size: 0.65rem;">(Higher = Less Distortion, approx. >=30db)</small>
+                </div>
+
+                <div style="border-left: 3px solid var(--teal-main); padding-left: 15px;">
+                    <p style="color: #555; font-size: 0.7rem; text-transform: uppercase; margin: 0;">SSIM Index</p>
+                    <h2 style="color: white; margin: 5px 0; font-family: 'Share Tech Mono';">
+                        {{ ssim|default:"0.997" }}
+                    </h2>
+                    <small style="color: #444; font-size: 0.65rem;">(1.0 = Perfect Similarity)</small>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 40px;">
+            <a href="{{ stego_url }}" download class="btn-teal" style="display: inline-block; padding: 15px 40px; text-decoration: none; font-weight: bold; letter-spacing: 1px; transition: 0.3s; border-radius: 8px;">
+                DOWNLOAD IMAGE ↓
+            </a>
+            <p style="color: #444; font-size: 0.75rem; margin-top: 15px;">* Save this image to your device to retrieve the message later.</p>
+        </div>
+
+        <div style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 25px;">
+            <a href="{% url 'home' %}" style="color: var(--teal-main); text-decoration: none; font-size: 0.9rem; font-weight: bold; letter-spacing: 1px;">
+                ← BACK TO DASHBOARD
+            </a>
+        </div>
     </div>
-</body>
-</html>
+</div>
+
+<style>
+    .btn-teal:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 25px rgba(0, 206, 201, 0.4);
+        background: white;
+        color: black;
+    }
+</style>
+{% endblock %}

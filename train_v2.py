@@ -68,5 +68,5 @@ autoencoder.fit(
     verbose=1
 )
 
-autoencoder.save('stego_model_v4.keras')
-print("\n✅ DONE! Saved as 'stego_model_v4.keras'")
+autoencoder.save('stego_model_v3.keras')
+print("\n✅ DONE! Saved as 'stego_model_v3.keras'")

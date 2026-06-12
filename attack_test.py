@@ -1,7 +1,7 @@
 from PIL import Image
 import os
 
-file_name = os.path.join("media", "stego_full_res.png")
+file_name = os.path.join("media", "stego_tina_1777965320.png")
 
 try:
     print(f"Loading perfect stego image....{file_name}....")
